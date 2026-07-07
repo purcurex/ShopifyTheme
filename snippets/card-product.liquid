@@ -1,0 +1,89 @@
+{% doc %}
+  Renders a product card with media, title, price and quick add-to-cart.
+
+  @param {object} card_product - The product to render
+  @param {string} [image_ratio] - adapt | portrait | square (defaults to theme setting)
+  @param {boolean} [lazy_load] - Lazy-load the image (default true)
+
+  @example
+  {% render 'card-product', card_product: product %}
+{% enddoc %}
+
+{% liquid
+  assign ratio = image_ratio | default: settings.card_image_ratio
+  assign loading = 'lazy'
+  if lazy_load == false
+    assign loading = 'eager'
+  endif
+%}
+
+{% if card_product and card_product != empty %}
+  <div class="card-product">
+    <a href="{{ card_product.url }}" class="card-product__media card-product__media--{{ ratio }}" aria-labelledby="CardTitle-{{ card_product.id }}">
+      {% if card_product.featured_media %}
+        {{
+          card_product.featured_media
+          | image_url: width: 600
+          | image_tag:
+            loading: loading,
+            widths: '165, 330, 495, 600',
+            sizes: '(min-width: 990px) 25vw, 50vw',
+            class: 'card-product__image',
+            alt: card_product.featured_media.alt | escape
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'card-product__image placeholder' }}
+      {% endif %}
+
+      {% if card_product.compare_at_price > card_product.price and card_product.available %}
+        <span class="card-product__badge badge">{{ 'products.on_sale' | t }}</span>
+      {% elsif card_product.available == false %}
+        <span class="card-product__badge badge">{{ 'products.sold_out' | t }}</span>
+      {% endif %}
+    </a>
+
+    <div class="card-product__content">
+      <h3 class="card-product__title" id="CardTitle-{{ card_product.id }}">
+        <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+      </h3>
+
+      {% render 'price', product_or_variant: card_product, show_unit_price: true %}
+
+      <product-form>
+        {% form 'product', card_product, id: null %}
+          <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+          <button
+            type="submit"
+            name="add"
+            class="button button--secondary card-product__add"
+            {% if card_product.available == false %}disabled{% endif %}
+          >
+            {% if card_product.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif %}
+          </button>
+        {% endform %}
+      </product-form>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .card-product {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-card);
+    overflow: hidden;
+    background: var(--color-background);
+    height: 100%;
+  }
+  .card-product:hover { box-shadow: 0 10px 28px rgb(0 0 0 / 0.08); }
+  .card-product__media { position: relative; display: block; background: color-mix(in srgb, var(--color-foreground) 4%, transparent); }
+  .card-product__media--square { aspect-ratio: 1 / 1; }
+  .card-product__media--portrait { aspect-ratio: 3 / 4; }
+  .card-product__image { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+  .card-product__media--adapt .card-product__image { object-fit: cover; padding: 0; }
+  .card-product__badge { position: absolute; top: 10px; left: 10px; }
+  .card-product__content { display: grid; gap: 8px; padding: 16px; align-content: start; }
+  .card-product__title { margin: 0; font-size: 1.05rem; }
+  .card-product__add { width: 100%; margin-top: 4px; }
+{% endstylesheet %}

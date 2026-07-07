@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% # Inlined CSS Variables %}
+    {% render 'css-variables' %}
+
+    {% comment %}
+      Font preloading:
+      1. Preconnect to font CDN for faster connection
+      2. Preload only the critical font variant (base weight)
+      3. Additional variants load on-demand via @font-face
+    {% endcomment %}
+    {% unless settings.type_primary_font.system? %}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+      {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
+    {% endunless %}
+
+    {% if settings.favicon != blank %}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {% endif %}
+
+    {% # Load and preload the critical CSS %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {% # Social, title, structured data, etc. %}
+    {% render 'meta-tags' %}
+
+    {{ content_for_header }}
+
+    <script>
+      window.Purcurex = window.Purcurex || {};
+      window.Purcurex.routes = {
+        cart: {{ routes.cart_url | json }}
+      };
+      window.Purcurex.moneyFormat = {{ shop.money_format | json }};
+      window.Purcurex.strings = {
+        addToCart: {{ 'products.add_to_cart' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        unavailable: {{ 'products.unavailable' | t | json }},
+        productAdded: {{ 'accessibility.product_added' | t: product: '[product]' | json }},
+        addToCartError: {{ 'accessibility.add_to_cart_error' | t | json }},
+        addToCartUnavailable: {{ 'accessibility.add_to_cart_unavailable' | t | json }},
+        cartUpdated: {{ 'cart.updated' | t | json }}
+      };
+    </script>
+    <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+  </head>
+
+  <body data-page-type="{{ request.page_type }}">
+    <a class="skip-link button button--primary" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <div id="cart-live-region" class="visually-hidden" aria-live="polite" role="status"></div>
+  </body>
+</html>

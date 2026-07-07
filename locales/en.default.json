@@ -1,0 +1,120 @@
+{
+  "general": {
+    "skip_to_content": "Skip to content",
+    "search": "Search",
+    "menu": "Menu",
+    "close": "Close",
+    "view_all": "View all"
+  },
+  "404": {
+    "title": "404",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Back to shopping"
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "on_sale": "Sale",
+    "vendor": "Vendor",
+    "placeholder_title": "Product preview",
+    "quantity": {
+      "label": "Quantity",
+      "increase": "Increase quantity for {{ product }}",
+      "decrease": "Decrease quantity for {{ product }}"
+    },
+    "price": {
+      "regular_price": "Regular price",
+      "sale_price": "Sale price",
+      "unit_price": "Unit price",
+      "from_price_html": "From {{ price }}"
+    },
+    "media": {
+      "view_image": "View image {{ number }}"
+    },
+    "taxes_included": "Tax included where applicable.",
+    "related": "You may also like",
+    "complementary": "Pairs well with"
+  },
+  "facets": {
+    "filter": "Filter",
+    "sort_by": "Sort by:",
+    "clear_all": "Remove all",
+    "apply": "Apply",
+    "results_with_count": "{{ count }} of {{ total }} products"
+  },
+  "predictive": {
+    "suggestions": "Suggestions",
+    "products": "Products",
+    "collections": "Collections",
+    "pages": "Pages"
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Your cart",
+    "update": "Update",
+    "remove": "Remove",
+    "empty": "Your cart is empty",
+    "continue_shopping": "Continue shopping",
+    "subtotal": "Subtotal",
+    "taxes_note": "Taxes and shipping calculated at checkout",
+    "taxes_included": "Tax included. Shipping calculated at checkout.",
+    "note": "Order note",
+    "note_placeholder": "Add delivery instructions or special requests",
+    "discounts": "Discounts",
+    "product": "Product",
+    "quantity": "Quantity",
+    "total": "Total",
+    "updated": "Cart updated."
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "no_products": "No products found."
+  },
+  "accessibility": {
+    "product_added": "{{ product }} added to cart.",
+    "add_to_cart_error": "Could not add to cart.",
+    "add_to_cart_unavailable": "There was an error adding to cart."
+  },
+  "newsletter": {
+    "label": "Email",
+    "button": "Subscribe",
+    "success": "Thanks for subscribing."
+  },
+  "contact": {
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone number",
+      "message": "Comment",
+      "send": "Send message",
+      "post_success": "Thanks for contacting us. We will get back to you as soon as possible."
+    }
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "expired": "This gift card has expired.",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this code at checkout."
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search products, collections, or pages",
+    "submit": "Search",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}"
+  }
+}

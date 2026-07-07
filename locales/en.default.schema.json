@@ -1,0 +1,107 @@
+{
+  "general": {
+    "404": "Not found",
+    "block": "Block",
+    "brand_information": "Brand information",
+    "button": "Button",
+    "buttons": "Buttons",
+    "cart": "Cart",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Colors",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "featured_collection": "Featured collection",
+    "fonts": "Fonts",
+    "footer": "Footer",
+    "group": "Group",
+    "header": "Header",
+    "image_banner": "Image banner",
+    "layout": "Layout",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "product_cards": "Product cards",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "social_media": "Social media",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography"
+  },
+  "labels": {
+    "accent": "Accent / brand",
+    "alignment": "Alignment",
+    "background": "Background",
+    "button": "Button background",
+    "button_label": "Button label",
+    "card_corner_radius": "Card corner radius",
+    "collection": "Collection",
+    "content_alignment": "Content alignment",
+    "facebook": "Facebook",
+    "foreground": "Foreground",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "heading": "Heading",
+    "image": "Image",
+    "image_ratio": "Image ratio",
+    "input_corner_radius": "Input corner radius",
+    "instagram": "Instagram",
+    "layout_direction": "Layout direction",
+    "logo": "Logo",
+    "logo_width": "Logo width",
+    "favicon": "Favicon",
+    "favicon_info": "Will be scaled down to 32 x 32px",
+    "menu": "Menu",
+    "customer_account_menu": "Customer account menu",
+    "columns": "Number of columns on desktop",
+    "products_to_show": "Maximum products to show",
+    "padding": "Padding",
+    "page_margin": "Page margin",
+    "page_width": "Page width",
+    "show_payment_icons": "Show payment icons",
+    "subheading": "Subheading",
+    "text_style": "Text style",
+    "text": "Text",
+    "tiktok": "TikTok",
+    "youtube": "YouTube"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "image_ratio": {
+      "adapt": "Adapt to image",
+      "portrait": "Portrait",
+      "square": "Square"
+    },
+    "page_width": {
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  }
+}

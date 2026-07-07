@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "banner": {
+      "type": "image-banner",
+      "blocks": {
+        "eyebrow": { "type": "text", "settings": { "text": "Purcurex small appliances", "text_style": "text--subtitle" } },
+        "heading": { "type": "text", "settings": { "text": "Smart power for everyday living", "text_style": "text--title" } },
+        "body": { "type": "text", "settings": { "text": "Compact home appliances built for faster routines, cleaner spaces, and confident daily decisions.", "text_style": "text--normal" } },
+        "cta": { "type": "button", "settings": { "label": "Shop products", "style": "primary" } }
+      },
+      "block_order": ["eyebrow", "heading", "body", "cta"],
+      "settings": { "min_height": 70, "content_alignment": "left" }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Best-selling appliances",
+        "subtitle": "Clear specs, fast checkout, and practical upgrades for modern homes.",
+        "products_to_show": 4,
+        "columns_desktop": 4
+      }
+    },
+    "story": {
+      "type": "appliance-story",
+      "settings": {}
+    }
+  },
+  "order": ["banner", "featured", "story"]
+}

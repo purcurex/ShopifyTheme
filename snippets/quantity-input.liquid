@@ -1,0 +1,56 @@
+{% doc %}
+  Renders an accessible quantity stepper backed by the <quantity-input> element.
+
+  @param {string} id - Unique input id
+  @param {number} [value] - Initial value (default 1)
+  @param {number} [min] - Minimum (default 1)
+  @param {number} [max] - Maximum
+  @param {string} [name] - Input name (default 'quantity')
+  @param {string} [form] - Associated form id
+  @param {string} [product_title] - For accessible labels
+
+  @example
+  {% render 'quantity-input', id: 'Quantity', product_title: product.title %}
+{% enddoc %}
+
+{% liquid
+  assign field_id = id | default: 'Quantity'
+  assign field_name = name | default: 'quantity'
+  assign field_value = value | default: 1
+  assign field_min = min | default: 1
+%}
+
+<quantity-input class="quantity">
+  <button class="quantity__button" name="minus" type="button" aria-label="{{ 'products.quantity.decrease' | t: product: product_title }}">
+    <span aria-hidden="true">&minus;</span>
+  </button>
+  <label class="visually-hidden" for="{{ field_id }}">{{ 'products.quantity.label' | t }}</label>
+  <input
+    class="quantity__input"
+    type="number"
+    name="{{ field_name }}"
+    id="{{ field_id }}"
+    data-quantity-input
+    value="{{ field_value }}"
+    min="{{ field_min }}"
+    {% if max %}max="{{ max }}"{% endif %}
+    {% if form %}form="{{ form }}"{% endif %}
+    inputmode="numeric"
+  >
+  <button class="quantity__button" name="plus" type="button" aria-label="{{ 'products.quantity.increase' | t: product: product_title }}">
+    <span aria-hidden="true">&plus;</span>
+  </button>
+</quantity-input>
+
+{% stylesheet %}
+  .quantity {
+    display: inline-grid;
+    grid-template-columns: 44px minmax(48px, 72px) 44px;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs);
+    overflow: hidden;
+  }
+  .quantity__button { width: 44px; height: 44px; border: 0; background: none; cursor: pointer; font-size: 1.1rem; }
+  .quantity__input { min-height: 44px; text-align: center; border: 0; border-inline: 1px solid var(--color-border); background: none; }
+{% endstylesheet %}

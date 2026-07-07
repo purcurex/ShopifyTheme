@@ -1,0 +1,96 @@
+{% doc %}
+  Renders faceted filtering + sorting for a collection or search results object.
+
+  @param {object} results - A collection or search object
+  @param {boolean} [enable_sorting] - Render the sort dropdown
+
+  @example
+  {% render 'facets', results: collection, enable_sorting: true %}
+{% enddoc %}
+
+{% liquid
+  if results.url
+    assign results_url = results.url
+  else
+    assign results_url = '?q=' | append: results.terms | append: '&options%5Bprefix%5D=last&type=product'
+  endif
+%}
+
+<facet-filters class="facets" data-url="{{ results_url }}">
+  <form class="facets__form">
+    {% if enable_sorting and results.sort_options %}
+      <div class="facets__sort">
+        <label for="SortBy" class="facets__label">{{ 'facets.sort_by' | t }}</label>
+        {% assign sort_by = results.sort_by | default: results.default_sort_by %}
+        <select name="sort_by" id="SortBy" class="facets__select">
+          {% for option in results.sort_options %}
+            <option value="{{ option.value }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+
+    <div class="facets__groups">
+      {% for filter in results.filters %}
+        <details class="facets__group" open>
+          <summary class="facets__group-summary">{{ filter.label | escape }}</summary>
+          <div class="facets__group-content">
+            {% case filter.type %}
+              {% when 'boolean', 'list' %}
+                <ul class="facets__list list-unstyled" role="list">
+                  {% for value in filter.values %}
+                    <li>
+                      <label class="facets__checkbox">
+                        <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                        <span>{{ value.label | escape }} ({{ value.count }})</span>
+                      </label>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% when 'price_range' %}
+                <div class="facets__price">
+                  {% assign min_id = 'Filter-' | append: forloop.index | append: '-min' %}
+                  {% assign max_id = 'Filter-' | append: forloop.index | append: '-max' %}
+                  <label class="visually-hidden" for="{{ min_id }}">From</label>
+                  <input type="number" id="{{ min_id }}" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value }}" placeholder="0" min="0" inputmode="decimal">
+                  <span>&ndash;</span>
+                  <label class="visually-hidden" for="{{ max_id }}">To</label>
+                  <input type="number" id="{{ max_id }}" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value }}" placeholder="{{ filter.range_max | money_without_currency }}" min="0" inputmode="decimal">
+                </div>
+            {% endcase %}
+          </div>
+        </details>
+      {% endfor %}
+    </div>
+
+    <noscript><button type="submit" class="button button--secondary">{{ 'facets.apply' | t }}</button></noscript>
+  </form>
+
+  {% assign has_active = false %}
+  {% for filter in results.filters %}
+    {% if filter.active_values.size > 0 %}{% assign has_active = true %}{% endif %}
+  {% endfor %}
+  {% if has_active %}
+    <div class="facets__active">
+      {% for filter in results.filters %}
+        {% for value in filter.active_values %}
+          <a href="{{ value.url_to_remove }}" class="facets__active-tag">{{ value.label | escape }} &times;</a>
+        {% endfor %}
+      {% endfor %}
+      <a href="{{ results_url | split: '?' | first }}" class="facets__clear">{{ 'facets.clear_all' | t }}</a>
+    </div>
+  {% endif %}
+</facet-filters>
+
+{% stylesheet %}
+  .facets__form { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+  .facets__group { border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); padding: 10px 14px; }
+  .facets__group-summary { cursor: pointer; font-weight: 700; }
+  .facets__group-content { padding-top: 10px; }
+  .facets__list { display: grid; gap: 6px; }
+  .facets__checkbox { display: flex; gap: 8px; align-items: center; }
+  .facets__select { min-height: 44px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); }
+  .facets__active { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .facets__active-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 999px; }
+  .facets__clear { text-decoration: underline; }
+{% endstylesheet %}

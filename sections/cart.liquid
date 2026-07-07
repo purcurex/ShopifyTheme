@@ -1,0 +1,144 @@
+{% comment %}
+  Purcurex cart page: line items with AJAX quantity updates, subtotal and checkout.
+{% endcomment %}
+
+<div class="cart section-spacing" data-section-id="{{ section.id }}" data-cart-items="{{ cart.item_count }}" data-cart-total="{{ cart.total_price }}" data-cart-currency="{{ cart.currency.iso_code }}">
+  <h1 class="cart__title">{{ 'cart.title' | t }}</h1>
+
+  {% if cart.item_count == 0 %}
+    <div class="cart__empty">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="button button--primary">{{ 'cart.continue_shopping' | t }}</a>
+    </div>
+  {% else %}
+    <cart-items>
+      <form action="{{ routes.cart_url }}" method="post" id="cart">
+        <table class="cart__table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'cart.product' | t }}</th>
+              <th scope="col">{{ 'cart.quantity' | t }}</th>
+              <th scope="col" class="cart__right">{{ 'cart.total' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart.items %}
+              <tr class="cart__item" data-index="{{ forloop.index }}" data-line-key="{{ item.key }}">
+                <td class="cart__product">
+                  <a href="{{ item.url }}" class="cart__media">
+                    {% if item.image %}
+                      {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy', widths: '100, 200', class: 'cart__image', alt: item.image.alt | escape }}
+                    {% endif %}
+                  </a>
+                  <div>
+                    <a href="{{ item.url }}" class="cart__name">{{ item.product.title | escape }}</a>
+                    {% unless item.product.has_only_default_variant %}
+                      <dl class="cart__options">
+                        {% for option in item.options_with_values %}
+                          <div>
+                            <dt>{{ option.name }}:</dt>
+                            <dd>{{ option.value }}</dd>
+                          </div>
+                        {% endfor %}
+                      </dl>
+                    {% endunless %}
+                    {% if item.selling_plan_allocation %}<p class="caption">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>{% endif %}
+                    <p class="cart__price">{{ item.final_price | money }}</p>
+                    {% if item.unit_price_measurement %}
+                      <p class="caption">
+                        {{ 'products.price.unit_price' | t }}:
+                        {{ item.unit_price | money }}/{% if item.unit_price_measurement.reference_value != 1 %}{{ item.unit_price_measurement.reference_value }}{% endif %}{{ item.unit_price_measurement.reference_unit }}
+                      </p>
+                    {% endif %}
+                    {% for discount in item.line_level_discount_allocations %}
+                      <span class="badge">{{ discount.discount_application.title }} (-{{ discount.amount | money }})</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>
+                  {% assign cart_qty_id = 'CartQty-' | append: forloop.index %}
+                  {% render 'quantity-input', id: cart_qty_id, value: item.quantity, product_title: item.product.title %}
+                  <button type="button" class="cart__remove" data-cart-remove="{{ forloop.index }}" aria-label="{{ 'cart.remove' | t }} {{ item.product.title | escape }}">{{ 'cart.remove' | t }}</button>
+                </td>
+                <td class="cart__right">{{ item.final_line_price | money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <noscript><button type="submit" name="update" class="button button--secondary">{{ 'cart.update' | t }}</button></noscript>
+
+        <div class="cart__footer">
+          <div class="cart__note">
+            <label for="CartNote">{{ 'cart.note' | t }}</label>
+            <textarea id="CartNote" name="note" rows="4" placeholder="{{ 'cart.note_placeholder' | t }}">{{ cart.note }}</textarea>
+          </div>
+
+          <div class="cart__summary">
+            {% if cart.cart_level_discount_applications.size > 0 %}
+              <div class="cart__discounts">
+                <h2 class="cart__discounts-title">{{ 'cart.discounts' | t }}</h2>
+                {% for discount_application in cart.cart_level_discount_applications %}
+                  <div class="cart__discount">
+                    <span>{{ discount_application.title }}</span>
+                    <strong>-{{ discount_application.total_allocated_amount | money }}</strong>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="cart__subtotal">
+              <span>{{ 'cart.subtotal' | t }}</span>
+              <strong data-cart-subtotal>{{ cart.total_price | money }}</strong>
+            </div>
+            <p class="caption">
+              {% if cart.taxes_included %}
+                {{ 'cart.taxes_included' | t }}
+              {% else %}
+                {{ 'cart.taxes_note' | t }}
+              {% endif %}
+            </p>
+            <button type="submit" name="checkout" class="button button--primary cart__checkout">{{ 'cart.checkout' | t }}</button>
+            {% if additional_checkout_buttons %}
+              <div class="cart__accelerated additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </cart-items>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .cart__title { margin: 0 0 24px; }
+  .cart__table { width: 100%; border-collapse: collapse; }
+  .cart__table th { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 0.85rem; }
+  .cart__right { text-align: right; }
+  .cart__item td { padding: 16px 0; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+  .cart__product { display: flex; gap: 16px; }
+  .cart__image { width: 90px; height: 90px; object-fit: cover; border-radius: var(--style-border-radius-card); }
+  .cart__name { font-weight: 700; }
+  .cart__options { margin: 6px 0; }
+  .cart__options div { display: flex; gap: 4px; color: var(--color-muted); font-size: 0.9rem; }
+  .cart__options dt { font-weight: 700; }
+  .cart__options dd { margin: 0; }
+  .cart__remove { background: none; border: 0; padding: 0; margin-top: 8px; text-decoration: underline; cursor: pointer; color: var(--color-muted); }
+  .cart__footer { display: grid; grid-template-columns: minmax(0, 1fr) min(380px, 100%); gap: 24px; margin-top: 24px; align-items: start; }
+  .cart__note { display: grid; gap: 8px; }
+  .cart__note label { font-weight: 700; }
+  .cart__note textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); }
+  .cart__summary { width: min(380px, 100%); border: 1px solid var(--color-border); border-radius: var(--style-border-radius-card); padding: 20px; display: grid; gap: 12px; }
+  .cart__subtotal { display: flex; justify-content: space-between; font-size: 1.2rem; }
+  .cart__discounts { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
+  .cart__discounts-title { margin: 0; font-size: 1rem; }
+  .cart__discount { display: flex; justify-content: space-between; gap: 12px; color: var(--color-accent); }
+  .cart__checkout { width: 100%; }
+  @media (max-width: 749px) {
+    .cart__footer { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,57 @@
+{% comment %}
+  Purcurex featured collection: a heading plus a product-card grid.
+{% endcomment %}
+
+<div class="featured-collection section-spacing" data-section-id="{{ section.id }}">
+  <div class="featured-collection__inner">
+    <div class="featured-collection__head">
+      <div>
+        {% if section.settings.title != blank %}<h2 class="featured-collection__title">{{ section.settings.title | escape }}</h2>{% endif %}
+        {% if section.settings.subtitle != blank %}<p class="caption">{{ section.settings.subtitle | escape }}</p>{% endif %}
+      </div>
+      {% if section.settings.collection != blank %}
+        <a href="{{ collections[section.settings.collection].url }}" class="button button--secondary">{{ 'general.view_all' | t }}</a>
+      {% endif %}
+    </div>
+
+    {% assign featured = collections[section.settings.collection] %}
+    <div class="featured-collection__grid" style="--columns: {{ section.settings.columns_desktop }};">
+      {% for product in featured.products limit: section.settings.products_to_show %}
+        {% render 'card-product', card_product: product %}
+      {% else %}
+        {% for i in (1..section.settings.products_to_show) %}
+          <div class="card-product">
+            <div class="card-product__media card-product__media--square">
+              {{ 'product-1' | placeholder_svg_tag: 'card-product__image placeholder' }}
+            </div>
+            <div class="card-product__content">
+              <h3 class="card-product__title">{{ 'products.placeholder_title' | t }}</h3>
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .featured-collection__inner { max-width: var(--page-width); margin: 0 auto; padding-inline: var(--page-margin); }
+  .featured-collection__head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+  .featured-collection__title { margin: 0; }
+  .featured-collection__grid { display: grid; grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); gap: var(--grid-gap, 18px); }
+  @media (max-width: 989px) { .featured-collection__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.featured_collection",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.heading", "default": "Best-selling appliances" },
+    { "type": "text", "id": "subtitle", "label": "t:labels.subheading" },
+    { "type": "collection", "id": "collection", "label": "t:labels.collection" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 12, "step": 1, "default": 4, "label": "t:labels.products_to_show" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "t:labels.columns" }
+  ],
+  "presets": [{ "name": "t:general.featured_collection" }]
+}
+{% endschema %}

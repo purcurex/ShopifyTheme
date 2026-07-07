@@ -1,0 +1,96 @@
+{% comment %}
+  Contact form section for the required page.contact template.
+{% endcomment %}
+
+<div class="contact section-spacing">
+  <div class="contact__inner">
+    <header class="contact__header">
+      <h1>{{ page.title | escape }}</h1>
+      {% if page.content != blank %}
+        <div class="rte">{{ page.content }}</div>
+      {% endif %}
+    </header>
+
+    {% form 'contact', class: 'contact__form' %}
+      {% if form.posted_successfully? %}
+        <p class="form-status" role="status" tabindex="-1">{{ 'contact.form.post_success' | t }}</p>
+      {% endif %}
+
+      {% if form.errors %}
+        <div class="form-status form-status--error" role="alert" tabindex="-1">
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+
+      <div class="contact__fields">
+        <div class="field">
+          <label for="ContactFormName">{{ 'contact.form.name' | t }}</label>
+          <input
+            id="ContactFormName"
+            type="text"
+            name="contact[name]"
+            value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="ContactFormEmail">{{ 'contact.form.email' | t }}</label>
+          <input
+            id="ContactFormEmail"
+            type="email"
+            name="contact[email]"
+            value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="off"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ContactFormPhone">{{ 'contact.form.phone' | t }}</label>
+        <input id="ContactFormPhone" type="tel" name="contact[phone]" value="{{ form.phone }}" autocomplete="tel">
+      </div>
+
+      <div class="field">
+        <label for="ContactFormMessage">{{ 'contact.form.message' | t }}</label>
+        <textarea id="ContactFormMessage" name="contact[body]" rows="7" required>{{ form.body }}</textarea>
+      </div>
+
+      <button type="submit" class="button button--primary">{{ 'contact.form.send' | t }}</button>
+    {% endform %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .contact__inner { max-width: min(760px, var(--page-width)); margin: 0 auto; padding-inline: var(--page-margin); }
+  .contact__header { margin-bottom: 28px; }
+  .contact__form { display: grid; gap: 18px; }
+  .contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .field { display: grid; gap: 8px; }
+  .field label { font-weight: 700; }
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs);
+    padding: 12px 14px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+  .form-status { padding: 12px 14px; border-radius: var(--style-border-radius-card); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .form-status--error { background: #fff1f1; color: #8a1f11; }
+  @media (max-width: 749px) {
+    .contact__fields { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": []
+}
+{% endschema %}

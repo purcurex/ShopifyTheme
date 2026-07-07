@@ -1,0 +1,156 @@
+{% comment %}
+  Purcurex header: logo, primary menu, search and cart.
+{% endcomment %}
+
+<div class="header full-width">
+  <div class="header__inner">
+    <a href="{{ routes.root_url }}" class="header__logo" aria-label="{{ shop.name }}">
+      {% if settings.logo %}
+        {{ settings.logo | image_url: width: 600 | image_tag: widths: '150, 300, 600', width: settings.logo_width, alt: shop.name, loading: 'eager' }}
+      {% else %}
+        <img
+          src="{{ 'purcurex-logo.svg' | asset_url }}"
+          alt="Purcurex"
+          width="180"
+          height="40"
+          loading="eager"
+          class="header__logo-image"
+        >
+      {% endif %}
+    </a>
+
+    <nav class="header__nav" aria-label="{{ 'general.menu' | t }}">
+      <ul class="header__menu list-unstyled" role="list">
+        {% for link in section.settings.menu.links %}
+          <li class="header__menu-item">
+            {% if link.links != blank %}
+              <details class="header__dropdown">
+                <summary class="header__link">{{ link.title }}</summary>
+                <ul class="header__submenu list-unstyled" role="list">
+                  {% for child in link.links %}
+                    <li><a href="{{ child.url }}" class="header__sublink"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% else %}
+              <a href="{{ link.url }}" class="header__link"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <details class="header__search">
+        <summary class="header__icon" aria-label="{{ 'general.search' | t }}">
+          {{ 'icon-search.svg' | inline_asset_content }}
+        </summary>
+        <div class="header__search-panel full-width">
+          <predictive-search data-root="{{ routes.root_url }}" class="header__predictive">
+            <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
+              <label class="visually-hidden" for="HeaderSearchInput">{{ 'general.search' | t }}</label>
+              <input
+                type="search"
+                name="q"
+                id="HeaderSearchInput"
+                value="{{ search.terms | escape }}"
+                placeholder="{{ 'search.placeholder' | t }}"
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-owns="predictive-search-results"
+                aria-controls="predictive-search-results"
+                aria-haspopup="listbox"
+                class="header__search-input"
+                data-predictive-input
+              >
+              <button type="submit" class="button button--primary">{{ 'search.submit' | t }}</button>
+            </form>
+            <div class="header__predictive-results" data-predictive-results aria-live="polite"></div>
+          </predictive-search>
+        </div>
+      </details>
+
+      {% if shop.customer_accounts_enabled %}
+        <shopify-account menu="{{ section.settings.customer_account_menu }}" class="header__icon">
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </shopify-account>
+      {% endif %}
+
+      <a href="{{ routes.cart_url }}" class="header__icon header__cart" aria-label="{{ 'cart.title' | t }}">
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        <sup class="header__cart-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</sup>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-background);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header__inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 14px var(--page-margin);
+  }
+  .header__logo-image { width: min(180px, 42vw); height: auto; }
+  .header__menu { display: flex; gap: clamp(14px, 2.5vw, 30px); justify-content: center; }
+  .header__link { font-weight: 700; cursor: pointer; padding: 8px 0; display: inline-block; background: none; border: 0; }
+  .header__dropdown { position: relative; }
+  .header__dropdown summary { list-style: none; }
+  .header__dropdown summary::-webkit-details-marker { display: none; }
+  .header__submenu {
+    position: absolute; top: 100%; left: 0; min-width: 200px;
+    display: grid; gap: 2px; padding: 10px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-card);
+    box-shadow: 0 18px 45px rgb(0 0 0 / 0.12);
+  }
+  .header__sublink { display: block; padding: 8px 10px; border-radius: 6px; }
+  .header__sublink:hover { background: color-mix(in srgb, var(--color-foreground) 6%, transparent); }
+  .header__actions { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+  .header__icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .header__icon svg { width: 22px; height: 22px; }
+  .header__cart-count {
+    position: absolute; top: 6px; right: 4px;
+    min-width: 18px; height: 18px; padding: 0 4px;
+    display: grid; place-items: center;
+    background: var(--color-accent); color: var(--color-button-label);
+    border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+  }
+  .header__search summary { list-style: none; }
+  .header__search summary::-webkit-details-marker { display: none; }
+  .header__search-panel { padding: 16px var(--page-margin); border-bottom: 1px solid var(--color-border); background: var(--color-background); }
+  .header__search-form { display: flex; gap: 8px; max-width: var(--page-width); margin: 0 auto; }
+  .header__search-input { flex: 1; min-height: 46px; padding: 0 13px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); }
+  @media (max-width: 989px) {
+    .header__inner { grid-template-columns: auto auto; }
+    .header__nav { grid-column: 1 / -1; order: 3; overflow-x: auto; }
+    .header__menu { justify-content: flex-start; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "main-menu" },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "t:labels.customer_account_menu",
+      "default": "customer-account-main-menu"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,38 @@
+{% comment %}
+  Lightweight recently viewed products, populated from localStorage.
+{% endcomment %}
+
+<recently-viewed-products
+  class="recently-viewed section-spacing"
+  data-limit="{{ section.settings.products_to_show }}"
+  hidden
+>
+  <div class="recently-viewed__inner">
+    <h2 class="recently-viewed__title">{{ section.settings.heading | escape }}</h2>
+    <div class="recently-viewed__grid" data-recently-viewed-grid></div>
+  </div>
+</recently-viewed-products>
+
+{% stylesheet %}
+  .recently-viewed[hidden] { display: none; }
+  .recently-viewed__inner { max-width: var(--page-width); margin: 0 auto; padding-inline: var(--page-margin); }
+  .recently-viewed__title { margin: 0 0 20px; }
+  .recently-viewed__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap, 18px); }
+  .recently-viewed__item { display: grid; gap: 10px; }
+  .recently-viewed__image { aspect-ratio: 1 / 1; object-fit: contain; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-card); background: var(--color-background); width: 100%; }
+  .recently-viewed__name { font-weight: 800; }
+  @media (max-width: 989px) {
+    .recently-viewed__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Recently viewed" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 8, "step": 1, "default": 4, "label": "t:labels.products_to_show" }
+  ],
+  "presets": [{ "name": "Recently viewed" }]
+}
+{% endschema %}

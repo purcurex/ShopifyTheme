@@ -1,0 +1,35 @@
+{% doc %}
+  Renders a link styled as a button.
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+<a
+  href="{{ block.settings.link | default: '#' }}"
+  class="button button--{{ block.settings.style }}"
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.label }}
+</a>
+
+{% schema %}
+{
+  "name": "t:general.button",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:labels.text", "default": "Shop now" },
+    { "type": "url", "id": "link", "label": "t:labels.text" },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:labels.text_style",
+      "options": [
+        { "value": "primary", "label": "t:general.primary" },
+        { "value": "secondary", "label": "t:general.secondary" }
+      ],
+      "default": "primary"
+    }
+  ],
+  "presets": [{ "name": "t:general.button" }]
+}
+{% endschema %}

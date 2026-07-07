@@ -1,0 +1,208 @@
+{% comment %}
+  Purcurex product page: media gallery plus block-based product information.
+{% endcomment %}
+
+{% liquid
+  assign product_form_id = 'product-form-' | append: section.id
+  assign quantity_id = 'Quantity-' | append: section.id
+  assign current_variant = product.selected_or_first_available_variant
+%}
+
+<div class="product section-spacing" data-section-id="{{ section.id }}" data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}" data-product-title="{{ product.title | escape }}">
+  <div class="product__grid">
+    <media-gallery class="product__media">
+      <div class="product__media-main">
+        {% for media in product.media %}
+          <div class="product__media-item{% if forloop.first %} is-active{% endif %}" data-media-id="{{ media.id }}">
+            {% if media.media_type == 'image' %}
+              {% if forloop.first %}
+                {{ media | image_url: width: 1400 | image_tag: loading: 'eager', widths: '400, 700, 1000, 1400', sizes: '(min-width: 990px) 50vw, 100vw', alt: media.alt | escape }}
+              {% else %}
+                {{ media | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '400, 700, 1000, 1400', sizes: '(min-width: 990px) 50vw, 100vw', alt: media.alt | escape }}
+              {% endif %}
+            {% else %}
+              {{ media | media_tag: image_size: '1400x' }}
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="product__media-item is-active">{{ 'product-1' | placeholder_svg_tag: 'placeholder' }}</div>
+        {% endfor %}
+      </div>
+
+      {% if product.media.size > 1 %}
+        <div class="product__thumbs" role="list">
+          {% for media in product.media %}
+            <button type="button" class="product__thumb{% if forloop.first %} is-active{% endif %}" data-target-media="{{ media.id }}" aria-label="{{ 'products.media.view_image' | t: number: forloop.index }}" role="listitem">
+              {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', alt: media.alt | escape }}
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </media-gallery>
+
+    <div class="product__info">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when '@app' %}
+            <div class="product__block product__block--app" {{ block.shopify_attributes }}>
+              {% render block %}
+            </div>
+
+          {% when 'vendor' %}
+            {% if product.vendor != blank %}
+              <p class="product__vendor caption" {{ block.shopify_attributes }}>{{ product.vendor }}</p>
+            {% endif %}
+
+          {% when 'title' %}
+            <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+
+          {% when 'price' %}
+            <div class="product__price" id="price-{{ section.id }}" {{ block.shopify_attributes }}>
+              {% render 'price', product_or_variant: product, use_variant: true, show_unit_price: true %}
+              {% if cart.taxes_included %}
+                <p class="caption">{{ 'products.taxes_included' | t }}</p>
+              {% endif %}
+            </div>
+
+          {% when 'variant_picker' %}
+            {% unless product.has_only_default_variant %}
+              <variant-selects class="product__variants" data-section="{{ section.id }}" data-url="{{ product.url }}" {{ block.shopify_attributes }}>
+                <script type="application/json" data-variant-data>{{ product.variants | json }}</script>
+                {% for option in product.options_with_values %}
+                  <fieldset class="product__option">
+                    <legend class="product__option-label">{{ option.name }}</legend>
+                    <div class="product__option-values">
+                      {% for value in option.values %}
+                        {% assign opt_id = section.id | append: '-' | append: forloop.parent.index0 | append: '-' | append: forloop.index0 %}
+                        <input type="radio" class="visually-hidden product__radio" name="option-{{ forloop.parent.index0 }}" id="opt-{{ opt_id }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                        <label class="product__swatch" for="opt-{{ opt_id }}">{{ value }}</label>
+                      {% endfor %}
+                    </div>
+                  </fieldset>
+                {% endfor %}
+              </variant-selects>
+            {% endunless %}
+
+          {% when 'quantity_selector' %}
+            <div class="product__quantity" {{ block.shopify_attributes }}>
+              <label class="product__option-label" for="Quantity-{{ section.id }}">{{ 'products.quantity.label' | t }}</label>
+              {% render 'quantity-input', id: quantity_id, product_title: product.title, form: product_form_id %}
+            </div>
+
+          {% when 'buy_buttons' %}
+            <product-form data-product-title="{{ product.title | escape }}" data-redirect-to-cart="true" {{ block.shopify_attributes }}>
+              {% form 'product', product, id: product_form_id, novalidate: 'novalidate' %}
+                <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+                <button type="submit" name="add" class="button button--primary product__add" data-add-to-cart {% unless current_variant.available %}disabled{% endunless %}>
+                  <span data-add-to-cart-text>{% if current_variant.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif %}</span>
+                </button>
+
+                {% if block.settings.show_dynamic_checkout %}
+                  {{ form | payment_button }}
+                {% endif %}
+
+                {% if block.settings.show_payment_terms %}
+                  {{ form | payment_terms }}
+                {% endif %}
+              {% endform %}
+            </product-form>
+
+          {% when 'description' %}
+            {% if product.description != blank %}
+              <div class="product__description rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+            {% endif %}
+
+          {% when 'complementary' %}
+            {% liquid
+              assign comp_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&intent=complementary&limit=' | append: block.settings.products_to_show
+            %}
+            <product-recommendations class="product__complementary" data-url="{{ comp_url }}" {{ block.shopify_attributes }}>
+              {% if recommendations.performed and recommendations.products_count > 0 %}
+                <h2 class="product__complementary-title">{{ block.settings.heading | escape }}</h2>
+                <div class="product__complementary-grid">
+                  {% for product in recommendations.products limit: block.settings.products_to_show %}
+                    {% render 'card-product', card_product: product %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </product-recommendations>
+        {% endcase %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script type="application/json" data-current-product>
+  {
+    "id": {{ product.id | json }},
+    "title": {{ product.title | json }},
+    "url": {{ product.url | json }},
+    "image": {% if product.featured_media %}{{ product.featured_media | image_url: width: 500 | json }}{% else %}null{% endif %},
+    "price": {{ product.price | money | json }}
+  }
+</script>
+
+{% stylesheet %}
+  .product__grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .product__media-item { display: none; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-card); overflow: hidden; }
+  .product__media-item.is-active { display: block; }
+  .product__media-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; padding: 16px; }
+  .product__thumbs { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .product__thumb { width: 72px; height: 72px; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-card); background: var(--color-background); cursor: pointer; }
+  .product__thumb.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 25%, transparent); }
+  .product__thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .product__info { display: grid; gap: 16px; }
+  .product__title { margin: 0; }
+  .product__price { font-size: 1.4rem; }
+  .product__vendor { text-transform: uppercase; letter-spacing: 0.04em; margin: 0; }
+  .product__option { border: 0; padding: 0; margin: 0; }
+  .product__option-label { font-weight: 800; display: block; margin-bottom: 8px; }
+  .product__option-values { display: flex; flex-wrap: wrap; gap: 8px; }
+  .product__swatch { display: inline-grid; place-items: center; min-height: 44px; min-width: 44px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); cursor: pointer; font-weight: 700; }
+  .product__radio:checked + .product__swatch { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent); }
+  .product__radio:focus-visible + .product__swatch { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .product__add { width: 100%; }
+  .product__complementary { display: block; margin-top: 24px; }
+  .product__complementary-title { margin: 0 0 16px; }
+  .product__complementary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap, 18px); }
+  @media (max-width: 989px) {
+    .product__grid { grid-template-columns: 1fr; }
+    .product__complementary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "vendor", "name": "Vendor", "limit": 1 },
+    { "type": "title", "name": "Title", "limit": 1 },
+    { "type": "price", "name": "Price", "limit": 1 },
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1 },
+    { "type": "quantity_selector", "name": "Quantity selector", "limit": 1 },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": true },
+        { "type": "checkbox", "id": "show_payment_terms", "label": "Show Shop Pay Installments", "default": true }
+      ]
+    },
+    { "type": "description", "name": "Description", "limit": 1 },
+    {
+      "type": "complementary",
+      "name": "Complementary products",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Pairs well with" },
+        { "type": "range", "id": "products_to_show", "min": 2, "max": 8, "step": 1, "default": 4, "label": "Products to show" }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

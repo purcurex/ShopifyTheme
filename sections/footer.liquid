@@ -1,0 +1,88 @@
+{% comment %}
+  Purcurex footer: menu, newsletter, social, payment icons, copyright.
+{% endcomment %}
+
+<div class="footer full-width section-spacing">
+  <div class="footer__inner">
+    <div class="footer__top">
+      {% if section.settings.menu != blank %}
+        <div class="footer__block">
+          <h2 class="footer__heading">{{ section.settings.menu_heading | default: 'Quick links' }}</h2>
+          <ul class="footer__links list-unstyled" role="list">
+            {% for link in section.settings.menu.links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_newsletter %}
+        <div class="footer__block footer__newsletter">
+          <h2 class="footer__heading">{{ section.settings.newsletter_heading }}</h2>
+          {% form 'customer' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            {% if form.posted_successfully? %}
+              <p role="status">{{ 'newsletter.success' | t }}</p>
+            {% endif %}
+            <div class="footer__newsletter-field">
+              <label class="visually-hidden" for="FooterEmail">{{ 'newsletter.label' | t }}</label>
+              <input id="FooterEmail" type="email" name="contact[email]" placeholder="{{ 'newsletter.label' | t }}" required class="footer__newsletter-input">
+              <button type="submit" class="button button--primary">{{ 'newsletter.button' | t }}</button>
+            </div>
+          {% endform %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="footer__bottom">
+      {% if section.settings.show_social %}
+        <ul class="footer__social list-unstyled" role="list">
+          {% if settings.social_instagram_link != blank %}<li><a href="{{ settings.social_instagram_link }}" rel="noopener" target="_blank">Instagram</a></li>{% endif %}
+          {% if settings.social_facebook_link != blank %}<li><a href="{{ settings.social_facebook_link }}" rel="noopener" target="_blank">Facebook</a></li>{% endif %}
+          {% if settings.social_tiktok_link != blank %}<li><a href="{{ settings.social_tiktok_link }}" rel="noopener" target="_blank">TikTok</a></li>{% endif %}
+          {% if settings.social_youtube_link != blank %}<li><a href="{{ settings.social_youtube_link }}" rel="noopener" target="_blank">YouTube</a></li>{% endif %}
+        </ul>
+      {% endif %}
+
+      {% if section.settings.show_payment_icons %}
+        <div class="footer__payment">
+          {% for type in shop.enabled_payment_types %}
+            {{ type | payment_type_svg_tag: class: 'footer__payment-icon' }}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <small class="footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ powered_by_link }}
+      </small>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .footer { border-top: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-foreground) 4%, transparent); }
+  .footer__inner { max-width: var(--page-width); margin: 0 auto; padding-inline: var(--page-margin); }
+  .footer__top { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; padding-bottom: 24px; }
+  .footer__heading { font-size: 1rem; margin: 0 0 12px; }
+  .footer__links { display: grid; gap: 8px; }
+  .footer__newsletter-field { display: flex; gap: 8px; }
+  .footer__newsletter-input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); }
+  .footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+  .footer__social { display: flex; gap: 16px; }
+  .footer__payment { display: flex; gap: 6px; flex-wrap: wrap; }
+  .footer__payment-icon { width: 38px; height: auto; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "settings": [
+    { "type": "text", "id": "menu_heading", "label": "t:labels.heading", "default": "Quick links" },
+    { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "footer" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show email signup", "default": true },
+    { "type": "text", "id": "newsletter_heading", "label": "t:labels.heading", "default": "Get smarter home upgrades" },
+    { "type": "checkbox", "id": "show_social", "label": "Show social links", "default": true },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "t:labels.show_payment_icons", "default": true }
+  ]
+}
+{% endschema %}

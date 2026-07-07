@@ -1,0 +1,67 @@
+{% comment %}
+  Purcurex image banner (hero). Content is composed from theme blocks.
+{% endcomment %}
+
+<div class="image-banner full-width" style="--banner-height: {{ section.settings.min_height }}vh;">
+  {% if section.settings.image %}
+    <div class="image-banner__media">
+      {{ section.settings.image | image_url: width: 3000 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750, 1100, 1500, 2200, 3000', sizes: '100vw', class: 'image-banner__image', alt: section.settings.image.alt | escape }}
+    </div>
+  {% else %}
+    <div class="image-banner__media">
+      <img
+        src="{{ 'purcurex-home-hero.webp' | asset_url }}"
+        width="1672"
+        height="941"
+        loading="eager"
+        fetchpriority="high"
+        class="image-banner__image"
+        alt="Purcurex compact home appliances on a modern kitchen counter"
+      >
+    </div>
+  {% endif %}
+  <div class="image-banner__content image-banner__content--{{ section.settings.content_alignment }}">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .image-banner { position: relative; display: grid; align-items: end; min-height: var(--banner-height, 70vh); overflow: hidden; color: #fff; }
+  .image-banner__media { position: absolute; inset: 0; }
+  .image-banner__image { width: 100%; height: 100%; object-fit: cover; }
+  .image-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.15)); }
+  .image-banner__content { position: relative; z-index: 1; max-width: var(--page-width); width: 100%; margin: 0 auto; padding: clamp(40px, 8vw, 90px) var(--page-margin); }
+  .image-banner__content--center { text-align: center; }
+  .image-banner__content :where(h1, h2, h3, p) { color: #fff; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.image_banner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    { "type": "range", "id": "min_height", "min": 40, "max": 100, "step": 5, "unit": "vh", "label": "Banner height", "default": 70 },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "left"
+    }
+  ],
+  "blocks": [{ "type": "@theme" }],
+  "presets": [
+    {
+      "name": "t:general.image_banner",
+      "blocks": {
+        "heading": { "type": "text", "settings": { "text": "Smart power for everyday living", "text_style": "text--title" } },
+        "sub": { "type": "text", "settings": { "text": "Compact appliances built for faster routines, cleaner spaces, and confident daily decisions.", "text_style": "text--normal" } }
+      },
+      "block_order": ["heading", "sub"]
+    }
+  ]
+}
+{% endschema %}

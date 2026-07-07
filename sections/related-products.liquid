@@ -1,0 +1,40 @@
+{% comment %}
+  Purcurex related products. The <product-recommendations> element fetches
+  this section via the Recommendations API (intent=related).
+{% endcomment %}
+
+{% liquid
+  assign reco_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&intent=related&limit=' | append: section.settings.products_to_show
+%}
+
+<product-recommendations class="related section-spacing" data-url="{{ reco_url }}">
+  {% if recommendations.performed and recommendations.products_count > 0 %}
+    <div class="related__inner">
+      <h2 class="related__title">{{ section.settings.heading | escape }}</h2>
+      <div class="related__grid" style="--columns: {{ section.settings.columns_desktop }};">
+        {% for product in recommendations.products %}
+          {% render 'card-product', card_product: product %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</product-recommendations>
+
+{% stylesheet %}
+  .related__inner { max-width: var(--page-width); margin: 0 auto; padding-inline: var(--page-margin); }
+  .related__title { margin: 0 0 24px; }
+  .related__grid { display: grid; grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); gap: var(--grid-gap, 18px); }
+  @media (max-width: 989px) { .related__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "You may also like" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 10, "step": 1, "default": 4, "label": "t:labels.products_to_show" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "t:labels.columns" }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

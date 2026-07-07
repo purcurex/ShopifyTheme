@@ -1,0 +1,54 @@
+{% doc %}
+  Renders a price for a product or variant, with compare-at prices, price ranges,
+  and unit pricing.
+
+  @param {object} product_or_variant - A product or variant object
+  @param {boolean} [use_variant] - Use the selected/first variant's price
+  @param {boolean} [show_unit_price] - Render unit price when available
+
+  @example
+  {% render 'price', product_or_variant: product, use_variant: true, show_unit_price: true %}
+{% enddoc %}
+
+{% liquid
+  if use_variant and product_or_variant.selected_or_first_available_variant
+    assign target = product_or_variant.selected_or_first_available_variant
+  else
+    assign target = product_or_variant
+  endif
+
+  assign compare_at = target.compare_at_price
+  assign price = target.price | default: 0
+  assign money_price = price | money
+
+  if target.price_varies
+    assign from_price = target.price_min | money
+    assign money_price = 'products.price.from_price_html' | t: price: from_price
+  endif
+
+  assign on_sale = false
+  if compare_at > price
+    assign on_sale = true
+  endif
+%}
+
+<div class="price{% if on_sale %} price--on-sale{% endif %}">
+  {% if on_sale %}
+    <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
+    <span class="price__sale">{{ money_price }}</span>
+    <s class="price__compare">
+      <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+      {{ compare_at | money }}
+    </s>
+  {% else %}
+    <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+    <span>{{ money_price }}</span>
+  {% endif %}
+
+  {% if show_unit_price and target.unit_price_measurement %}
+    <span class="price__unit caption">
+      <span class="visually-hidden">{{ 'products.price.unit_price' | t }}</span>
+      {{ target.unit_price | money }}/{% if target.unit_price_measurement.reference_value != 1 %}{{ target.unit_price_measurement.reference_value }}{% endif %}{{ target.unit_price_measurement.reference_unit }}
+    </span>
+  {% endif %}
+</div>

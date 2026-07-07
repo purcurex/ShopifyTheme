@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" role="img" aria-labelledby="purcurex-title">
+  <title id="purcurex-title">Purcurex</title>
+  <defs>
+    <linearGradient id="purcurex-a" x1="20" x2="130" y1="20" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00A6A6"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="160" fill="none"/>
+  <g transform="translate(24 22)">
+    <rect width="116" height="116" rx="30" fill="#111827"/>
+    <path d="M34 82V34h30c21 0 34 10 34 27S85 88 64 88H48v-6h16c15 0 24-7 24-21s-9-21-24-21H44v42H34Z" fill="#fff"/>
+    <path d="M76 36c17 6 27 20 24 36-3 18-18 29-36 29-9 0-18-3-25-8 9 2 20 0 29-6 17-11 22-30 8-51Z" fill="url(#purcurex-a)"/>
+    <circle cx="38" cy="102" r="7" fill="#B6F24A"/>
+  </g>
+  <g fill="#111827" font-family="Inter, Assistant, Arial, sans-serif" font-weight="800">
+    <text x="170" y="84" font-size="58" letter-spacing="0">Purcurex</text>
+    <text x="174" y="118" font-size="18" font-weight="700" fill="#4B5563" letter-spacing="1.6">SMART POWER FOR EVERYDAY LIVING</text>
+  </g>
+</svg>

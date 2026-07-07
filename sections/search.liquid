@@ -1,0 +1,63 @@
+{% comment %}
+  Purcurex search results: filtering, sorting, product cards, and content pages.
+{% endcomment %}
+
+<div class="search section-spacing" data-section-id="{{ section.id }}" data-search-query="{{ search.terms | escape }}" data-search-results-count="{{ search.results_count }}">
+  <h1 class="search__title">{{ 'search.title' | t }}</h1>
+
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search__form">
+    <label class="visually-hidden" for="SearchInput">{{ 'general.search' | t }}</label>
+    <input type="search" id="SearchInput" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'search.placeholder' | t }}" class="search__input">
+    <button type="submit" class="button button--primary">{{ 'search.submit' | t }}</button>
+  </form>
+
+  {% if search.performed %}
+    {% if search.results_count == 0 %}
+      <p class="search__empty">{{ 'search.no_results_html' | t: terms: search.terms }}</p>
+    {% else %}
+      <p class="caption" role="status">{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+
+      {% if section.settings.enable_filtering or section.settings.enable_sorting %}
+        {% render 'facets', results: search, enable_sorting: section.settings.enable_sorting %}
+      {% endif %}
+
+      {% paginate search.results by 16 %}
+        <div class="search__grid" style="--columns: {{ section.settings.columns_desktop }};">
+          {% for result in search.results %}
+            {% if result.object_type == 'product' %}
+              {% render 'card-product', card_product: result %}
+            {% else %}
+              <div class="card-product">
+                <a href="{{ result.url }}" class="card-product__content">
+                  <h2 class="card-product__title">{{ result.title | escape }}</h2>
+                  {% if result.content %}<p class="caption">{{ result.content | strip_html | truncatewords: 20 }}</p>{% endif %}
+                </a>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="search__pagination">{{ paginate | default_pagination }}</div>
+      {% endpaginate %}
+    {% endif %}
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .search__title { margin: 0 0 16px; }
+  .search__form { display: flex; gap: 8px; margin-bottom: 24px; max-width: 560px; }
+  .search__input { flex: 1; min-height: 46px; padding: 0 13px; border: 1px solid var(--color-border); border-radius: var(--style-border-radius-inputs); }
+  .search__grid { display: grid; grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); gap: var(--grid-gap, 18px); margin-top: 20px; }
+  .search__pagination { margin-top: 32px; display: flex; justify-content: center; gap: 8px; }
+  @media (max-width: 989px) { .search__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "settings": [
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "t:labels.columns" },
+    { "type": "checkbox", "id": "enable_filtering", "default": true, "label": "Enable filtering" },
+    { "type": "checkbox", "id": "enable_sorting", "default": true, "label": "Enable sorting" }
+  ]
+}
+{% endschema %}

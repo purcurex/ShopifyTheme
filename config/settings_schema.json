@@ -1,0 +1,172 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "purcurex",
+    "theme_version": "1.0.0",
+    "theme_author": "Purcurex",
+    "theme_documentation_url": "https://purcurex.com/pages/help",
+    "theme_support_email": "support@purcurex.com"
+  },
+  {
+    "name": "t:general.typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:general.fonts"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_primary_font",
+        "default": "assistant_n4",
+        "label": "t:general.primary"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "assistant_n7",
+        "label": "t:general.secondary"
+      }
+    ]
+  },
+  {
+    "name": "t:general.layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "max_page_width",
+        "label": "t:labels.page_width",
+        "options": [
+          { "value": "90rem", "label": "t:options.page_width.narrow" },
+          { "value": "110rem", "label": "t:options.page_width.wide" }
+        ],
+        "default": "110rem"
+      },
+      {
+        "type": "range",
+        "id": "min_page_margin",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.page_margin",
+        "default": 28
+      },
+      {
+        "type": "range",
+        "id": "grid_gap",
+        "min": 8,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "t:labels.grid_gap",
+        "default": 18
+      }
+    ]
+  },
+  {
+    "name": "t:general.colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "background_color",
+        "default": "#F8FAFC",
+        "label": "t:labels.background"
+      },
+      {
+        "type": "color",
+        "id": "foreground_color",
+        "default": "#111827",
+        "label": "t:labels.foreground"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#00A6A6",
+        "label": "t:labels.accent"
+      },
+      {
+        "type": "color",
+        "id": "button_color",
+        "default": "#2563EB",
+        "label": "t:labels.button"
+      },
+      {
+        "type": "color",
+        "id": "button_label_color",
+        "default": "#ffffff",
+        "label": "t:labels.button_label"
+      },
+      {
+        "type": "range",
+        "id": "input_corner_radius",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.input_corner_radius",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "card_corner_radius",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.card_corner_radius",
+        "default": 8
+      }
+    ]
+  },
+  {
+    "name": "t:general.product_cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "t:labels.image_ratio",
+        "options": [
+          { "value": "adapt", "label": "t:options.image_ratio.adapt" },
+          { "value": "portrait", "label": "t:options.image_ratio.portrait" },
+          { "value": "square", "label": "t:options.image_ratio.square" }
+        ],
+        "default": "square"
+      }
+    ]
+  },
+  {
+    "name": "t:general.brand_information",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "t:labels.logo"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 50,
+        "max": 300,
+        "step": 10,
+        "unit": "px",
+        "label": "t:labels.logo_width",
+        "default": 130
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "t:labels.favicon",
+        "info": "t:labels.favicon_info"
+      }
+    ]
+  },
+  {
+    "name": "t:general.social_media",
+    "settings": [
+      { "type": "text", "id": "social_instagram_link", "label": "t:labels.instagram" },
+      { "type": "text", "id": "social_facebook_link", "label": "t:labels.facebook" },
+      { "type": "text", "id": "social_tiktok_link", "label": "t:labels.tiktok" },
+      { "type": "text", "id": "social_youtube_link", "label": "t:labels.youtube" }
+    ]
+  }
+]
